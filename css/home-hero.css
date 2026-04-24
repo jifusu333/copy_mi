@@ -1,21 +1,127 @@
 .home-hero {
-    margin-bottom: 26px;
+    margin-bottom: 30px;
+    position: relative;
 }
 
+/* 轮播图容器 */
+.slideshow {
+    position: relative;
+    width: 1226px;
+    height: 460px;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.slideshow .sli-ul {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.slideshow .sli-ul li {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.slideshow .sli-ul li.active {
+    opacity: 1;
+}
+
+.slideshow .sli-ul li img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.slideshow .sli-ul li:hover img {
+    transform: scale(1.05);
+}
+
+/* 轮播图控制按钮 */
+.slideshow .left,
+.slideshow .right {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 60px;
+    background-color: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 4px;
+    z-index: 10;
+}
+
+.slideshow .left {
+    left: 234px;
+}
+
+.slideshow .right {
+    right: 0;
+}
+
+.slideshow .left:hover,
+.slideshow .right:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+    transform: translateY(-50%) scale(1.1);
+}
+
+/* 轮播图指示器 */
+.slideshow .sli-box {
+    position: absolute;
+    bottom: 20px;
+    right: 30px;
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+}
+
+.slideshow .sli-box a {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.5);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.slideshow .sli-box a:hover,
+.slideshow .sli-box a.active {
+    background-color: #fff;
+    transform: scale(1.2);
+}
+
+/* 子菜单区域 */
 .home-hero .home-sub {
-    margin-top: 14px;
-    margin-left: -14px;
+    margin-top: 16px;
+    margin-left: -16px;
+    display: flex;
+    gap: 16px;
 }
 
 .home-sub .sub-l {
     width: 234px;
-    margin-left: 14px;
+    margin-left: 0;
+    background: #5f5750;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .home-sub .sub-l .l-list {
     padding: 3px;
     text-align: center;
-    background: #5f5750;
 }
 
 .home-sub .sub-l .l-list li {
@@ -24,6 +130,11 @@
     width: 70px;
     height: 82px;
     padding: 0 3px;
+    transition: all 0.3s ease;
+}
+
+.home-sub .sub-l .l-list li:hover {
+    transform: translateY(-3px);
 }
 
 .sub-l .l-list li::before,
@@ -52,7 +163,13 @@
     padding-top: 18px;
     color: #fff;
     opacity: .7;
-    transition: opacity .2s;
+    transition: all 0.3s ease;
+    border-radius: 4px;
+}
+
+.sub-l .l-list li>a:hover {
+    opacity: 1;
+    background-color: rgba(255, 255, 255, 0.1);
 }
 
 .sub-l .l-list li img {
@@ -60,35 +177,93 @@
     width: 24px;
     height: 24px;
     margin: 0 auto 4px;
+    transition: transform 0.3s ease;
 }
 
-.sub-l .l-list li a:hover {
-    opacity: 1;
+.sub-l .l-list li:hover img {
+    transform: scale(1.2);
 }
 
+/* 右侧广告区域 */
 .home-hero .sub-r {
-    width: 978px;
-    margin-left: 14px;
+    width: calc(100% - 234px);
+    margin-left: 0;
+    display: flex;
+    gap: 16px;
 }
 
 .home-hero .sub-r li {
-    float: left;
-    width: 316px;
+    flex: 1;
     height: 170px;
-    margin-left: 15px;
+    margin-left: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
 }
 
-.home-hero .sub-r .first {
-    margin-left: 0;
+.home-hero .sub-r li:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
 
 .home-hero .sub-r .r-list li a {
     display: block;
-    height: 170px;
+    height: 100%;
+    overflow: hidden;
 }
 
 .sub-r .r-list li img {
     display: block;
-    width: 316px;
-    height: 170px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.sub-r .r-list li:hover img {
+    transform: scale(1.1);
+}
+
+/* 响应式设计 */
+@media (max-width: 1226px) {
+    .slideshow {
+        width: 100%;
+    }
+    
+    .home-hero .sub-r {
+        width: calc(100% - 234px);
+    }
+}
+
+@media (max-width: 960px) {
+    .home-hero .home-sub {
+        flex-direction: column;
+    }
+    
+    .home-sub .sub-l {
+        width: 100%;
+    }
+    
+    .home-hero .sub-r {
+        width: 100%;
+    }
+    
+    .slideshow {
+        height: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+    .slideshow {
+        height: 200px;
+    }
+    
+    .home-hero .sub-r {
+        flex-direction: column;
+    }
+    
+    .home-hero .sub-r li {
+        height: 120px;
+    }
 }

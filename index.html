@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/home-hero.css">
     <link rel="stylesheet" href="css/home-main.css">
     <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/auth.css">
 </head>
 
 <body>
@@ -4024,11 +4025,584 @@
             <span class="text">回顶部</span>
         </a>
     </div>
+
+    <!-- 登录注册模态框 -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-container">
+            <div class="auth-close" id="authClose">
+                <i class="iconfont">&#xe676;</i>
+            </div>
+            <div class="auth-header">
+                <h2>用户登录</h2>
+                <div class="auth-tabs">
+                    <div class="auth-tab active" data-tab="login">登录</div>
+                    <div class="auth-tab" data-tab="register">注册</div>
+                </div>
+            </div>
+            <div class="auth-content">
+                <!-- 登录表单 -->
+                <form class="auth-form active" id="loginForm">
+                    <div class="form-group">
+                        <label for="loginUsername">用户名/手机号</label>
+                        <input type="text" id="loginUsername" placeholder="请输入用户名或手机号">
+                        <div class="error-message" id="loginUsernameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">密码</label>
+                        <input type="password" id="loginPassword" placeholder="请输入密码">
+                        <div class="error-message" id="loginPasswordError"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="auth-btn">登录</button>
+                    </div>
+                </form>
+                <!-- 注册表单 -->
+                <form class="auth-form" id="registerForm">
+                    <div class="form-group">
+                        <label for="registerUsername">用户名</label>
+                        <input type="text" id="registerUsername" placeholder="请设置用户名">
+                        <div class="error-message" id="registerUsernameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPhone">手机号</label>
+                        <input type="tel" id="registerPhone" placeholder="请输入手机号">
+                        <div class="error-message" id="registerPhoneError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">密码</label>
+                        <input type="password" id="registerPassword" placeholder="请设置密码">
+                        <div class="error-message" id="registerPasswordError"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="auth-btn">注册</button>
+                    </div>
+                </form>
+            </div>
+            <div class="auth-footer">
+                <p>登录即表示您同意<a href="#">用户协议</a>和<a href="#">隐私政策</a></p>
+            </div>
+        </div>
+    </div>
+
 </body>
 <script src=" js/index.js "></script>
 <script src="js/slideshow.js "></script>
 <script src="js/move.js "></script>
 <script src="js/roll.js "></script>
 <script src="js/tab.js"></script>
+<script>
+    // 登录注册功能
+    document.addEventListener('DOMContentLoaded', function() {
+        const authModal = document.getElementById('authModal');
+        const authClose = document.getElementById('authClose');
+        const authTabs = document.querySelectorAll('.auth-tab');
+        const authForms = document.querySelectorAll('.auth-form');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+
+        // 打开登录模态框
+        function openAuthModal(tab = 'login') {
+            authModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // 切换到指定标签
+            authTabs.forEach(tabEl => {
+                if (tabEl.dataset.tab === tab) {
+                    tabEl.classList.add('active');
+                } else {
+                    tabEl.classList.remove('active');
+                }
+            });
+            
+            authForms.forEach(form => {
+                if (form.id === `${tab}Form`) {
+                    form.classList.add('active');
+                } else {
+                    form.classList.remove('active');
+                }
+            });
+        }
+
+        // 关闭登录模态框
+        function closeAuthModal() {
+            authModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // 切换标签
+        authTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabName = this.dataset.tab;
+                authTabs.forEach(t => t.classList.remove('active'));
+                authForms.forEach(f => f.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById(`${tabName}Form`).classList.add('active');
+            });
+        });
+
+        // 关闭按钮
+        authClose.addEventListener('click', closeAuthModal);
+
+        // 点击模态框外部关闭
+        authModal.addEventListener('click', function(e) {
+            if (e.target === authModal) {
+                closeAuthModal();
+            }
+        });
+
+        // 登录链接
+        document.querySelectorAll('.topbar-info a').forEach(link => {
+            if (link.textContent.trim() === '登录') {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    openAuthModal('login');
+                });
+            } else if (link.textContent.trim() === '注册') {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    openAuthModal('register');
+                });
+            }
+        });
+
+        // 登录表单提交
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            let isValid = true;
+
+            // 验证
+            if (!username) {
+                document.getElementById('loginUsernameError').textContent = '请输入用户名或手机号';
+                document.getElementById('loginUsernameError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('loginUsernameError').classList.remove('show');
+            }
+
+            if (!password) {
+                document.getElementById('loginPasswordError').textContent = '请输入密码';
+                document.getElementById('loginPasswordError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('loginPasswordError').classList.remove('show');
+            }
+
+            if (isValid) {
+                // 模拟登录
+                alert('登录成功！');
+                closeAuthModal();
+            }
+        });
+
+        // 注册表单提交
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('registerUsername').value;
+            const phone = document.getElementById('registerPhone').value;
+            const password = document.getElementById('registerPassword').value;
+            let isValid = true;
+
+            // 验证
+            if (!username) {
+                document.getElementById('registerUsernameError').textContent = '请设置用户名';
+                document.getElementById('registerUsernameError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('registerUsernameError').classList.remove('show');
+            }
+
+            if (!phone || !/^1[3-9]\d{9}$/.test(phone)) {
+                document.getElementById('registerPhoneError').textContent = '请输入正确的手机号';
+                document.getElementById('registerPhoneError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('registerPhoneError').classList.remove('show');
+            }
+
+            if (!password || password.length < 6) {
+                document.getElementById('registerPasswordError').textContent = '密码长度至少6位';
+                document.getElementById('registerPasswordError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('registerPasswordError').classList.remove('show');
+            }
+
+            if (isValid) {
+                // 模拟注册
+                alert('注册成功！');
+                closeAuthModal();
+            }
+        });
+
+        // 搜索功能
+        const searchText = document.querySelector('.search-text');
+        const searchForm = document.querySelector('.search-form');
+        const searchResults = document.createElement('div');
+        searchResults.className = 'search-results';
+        document.querySelector('.header-search').appendChild(searchResults);
+
+        // 模拟商品数据
+        const products = [
+            { id: 1, name: '小米11', category: '手机' },
+            { id: 2, name: 'Redmi Note 9 Pro', category: '手机' },
+            { id: 3, name: '小米电视65英寸', category: '电视' },
+            { id: 4, name: '小米笔记本Pro', category: '笔记本' },
+            { id: 5, name: '小米空气净化器', category: '家电' },
+            { id: 6, name: '小米手环6', category: '智能穿戴' },
+            { id: 7, name: '小米耳机Air2 Pro', category: '配件' },
+            { id: 8, name: '小米路由器AX3600', category: '网络设备' }
+        ];
+
+        // 显示搜索结果
+        function showSearchResults(keyword) {
+            searchResults.innerHTML = '';
+            
+            if (!keyword.trim()) {
+                searchResults.style.display = 'none';
+                return;
+            }
+
+            const filteredProducts = products.filter(product => 
+                product.name.toLowerCase().includes(keyword.toLowerCase()) || 
+                product.category.toLowerCase().includes(keyword.toLowerCase())
+            );
+
+            if (filteredProducts.length === 0) {
+                searchResults.innerHTML = '<div class="no-results">暂无商品</div>';
+            } else {
+                filteredProducts.forEach(product => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'result-item';
+                    resultItem.innerHTML = `<a href="#">${product.name} - ${product.category}</a>`;
+                    searchResults.appendChild(resultItem);
+                });
+            }
+
+            searchResults.style.display = 'block';
+        }
+
+        // 搜索框输入事件
+        searchText.addEventListener('input', function() {
+            const keyword = this.value;
+            showSearchResults(keyword);
+        });
+
+        // 点击搜索结果
+        searchResults.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A') {
+                e.preventDefault();
+                const productName = e.target.textContent.split(' - ')[0];
+                searchText.value = productName;
+                searchResults.style.display = 'none';
+                // 模拟搜索提交
+                alert(`搜索: ${productName}`);
+            }
+        });
+
+        // 点击页面其他地方关闭搜索结果
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.header-search')) {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // 搜索表单提交
+        searchForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const keyword = searchText.value.trim();
+            if (keyword) {
+                alert(`搜索: ${keyword}`);
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // 购物车功能
+        const cart = document.querySelector('.cart');
+        const cartMenu = document.querySelector('.j-menu');
+        const cartCount = document.querySelector('.J-sp');
+
+        // 购物车数据
+        let cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+
+        // 更新购物车数量
+        function updateCartCount() {
+            const totalCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+            cartCount.textContent = ` (${totalCount}) `;
+            localStorage.setItem('cart', JSON.stringify(cartItems));
+        }
+
+        // 更新购物车菜单
+        function updateCartMenu() {
+            if (cartItems.length === 0) {
+                cartMenu.innerHTML = '购物车中还没有商品，赶紧选购吧！';
+                return;
+            }
+
+            let cartHTML = '<div style="padding: 20px;"><ul>';
+            let totalPrice = 0;
+
+            cartItems.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                totalPrice += itemTotal;
+                cartHTML += `
+                    <li style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0;">
+                        <div>
+                            <div>${item.name}</div>
+                            <div style="font-size: 12px; color: #999; margin-top: 5px;">${item.category}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="color: #ff6700; font-weight: 500;">¥${item.price.toFixed(2)}</div>
+                            <div style="display: flex; align-items: center; margin-top: 5px;">
+                                <button class="cart-decrease" data-id="${item.id}" style="width: 20px; height: 20px; border: 1px solid #e0e0e0; background: #f5f5f5; cursor: pointer;">-</button>
+                                <span style="padding: 0 10px;">${item.quantity}</span>
+                                <button class="cart-increase" data-id="${item.id}" style="width: 20px; height: 20px; border: 1px solid #e0e0e0; background: #f5f5f5; cursor: pointer;">+</button>
+                                <button class="cart-remove" data-id="${item.id}" style="margin-left: 10px; color: #999; cursor: pointer;">删除</button>
+                            </div>
+                        </div>
+                    </li>
+                `;
+            });
+
+            cartHTML += `</ul>
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center;">
+                    <div>合计：</div>
+                    <div style="font-size: 18px; font-weight: 500; color: #ff6700;">¥${totalPrice.toFixed(2)}</div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button class="cart-checkout" style="width: 100%; padding: 10px; background: #ff6700; color: #fff; border: none; border-radius: 4px; cursor: pointer;">去结算</button>
+                </div>
+            </div>`;
+
+            cartMenu.innerHTML = cartHTML;
+
+            // 添加购物车操作事件
+            document.querySelectorAll('.cart-decrease').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    const item = cartItems.find(item => item.id === id);
+                    if (item && item.quantity > 1) {
+                        item.quantity--;
+                        updateCartCount();
+                        updateCartMenu();
+                    }
+                });
+            });
+
+            document.querySelectorAll('.cart-increase').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    const item = cartItems.find(item => item.id === id);
+                    if (item) {
+                        item.quantity++;
+                        updateCartCount();
+                        updateCartMenu();
+                    }
+                });
+            });
+
+            document.querySelectorAll('.cart-remove').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    cartItems = cartItems.filter(item => item.id !== id);
+                    updateCartCount();
+                    updateCartMenu();
+                });
+            });
+
+            document.querySelector('.cart-checkout').addEventListener('click', function() {
+                if (cartItems.length > 0) {
+                    alert('去结算功能开发中...');
+                }
+            });
+        }
+
+        // 添加商品到购物车
+        function addToCart(product) {
+            const existingItem = cartItems.find(item => item.id === product.id);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cartItems.push({ ...product, quantity: 1 });
+            }
+            updateCartCount();
+            updateCartMenu();
+            alert('商品已添加到购物车！');
+        }
+
+        // 为商品添加加入购物车按钮
+        function addAddToCartButtons() {
+            // 为秒杀商品添加按钮
+            document.querySelectorAll('.swiper-slide').forEach((slide, index) => {
+                if (!slide.querySelector('.add-to-cart')) {
+                    const button = document.createElement('button');
+                    button.className = 'add-to-cart';
+                    button.style.cssText = `
+                        margin-top: 10px;
+                        padding: 8px 16px;
+                        background-color: #ff6700;
+                        color: #fff;
+                        border: none;
+                        border-radius: 4px;
+                        cursor: pointer;
+                        font-size: 14px;
+                        transition: all 0.3s ease;
+                    `;
+                    button.textContent = '加入购物车';
+                    button.addEventListener('click', function() {
+                        const product = products[index % products.length];
+                        addToCart(product);
+                    });
+                    const priceElement = slide.querySelector('.price');
+                    priceElement.parentNode.insertBefore(button, priceElement.nextSibling);
+                }
+            });
+
+            // 为其他商品添加按钮
+            document.querySelectorAll('.brick-item-m').forEach((item, index) => {
+                if (!item.querySelector('.add-to-cart')) {
+                    const button = document.createElement('button');
+                    button.className = 'add-to-cart';
+                    button.style.cssText = `
+                        margin-top: 10px;
+                        padding: 8px 16px;
+                        background-color: #ff6700;
+                        color: #fff;
+                        border: none;
+                        border-radius: 4px;
+                        cursor: pointer;
+                        font-size: 14px;
+                        transition: all 0.3s ease;
+                    `;
+                    button.textContent = '加入购物车';
+                    button.addEventListener('click', function() {
+                        const product = products[index % products.length];
+                        addToCart(product);
+                    });
+                    const priceElement = item.querySelector('.price');
+                    if (priceElement) {
+                        priceElement.parentNode.insertBefore(button, priceElement.nextSibling);
+                    }
+                }
+            });
+        }
+
+        // 购物车hover事件
+        cart.addEventListener('mouseenter', function() {
+            cart.classList.add('cart-color');
+            cartMenu.style.height = 'auto';
+            updateCartMenu();
+        });
+
+        cart.addEventListener('mouseleave', function() {
+            cart.classList.remove('cart-color');
+            cartMenu.style.height = '0';
+        });
+
+        // 初始化
+        updateCartCount();
+        addAddToCartButtons();
+
+        // 消息通知功能
+        const notificationLink = document.querySelector('.site-info-span a');
+        const notificationMenu = document.createElement('div');
+        notificationMenu.className = 'notification-menu';
+        notificationMenu.style.cssText = `
+            position: absolute;
+            top: 30px;
+            right: 0;
+            width: 300px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        `;
+        document.querySelector('.site-info-span').style.position = 'relative';
+        document.querySelector('.site-info-span').appendChild(notificationMenu);
+
+        // 模拟消息数据
+        const notifications = [
+            { id: 1, title: '限时折扣', content: '小米11限时8折优惠，仅售3999元！', time: '10分钟前', read: false },
+            { id: 2, title: '新品上市', content: 'Redmi Note 9 Pro正式发布，起售价1299元', time: '1小时前', read: false },
+            { id: 3, title: '活动提醒', content: '618年中大促即将开始，提前加购享优惠', time: '2小时前', read: true },
+            { id: 4, title: '会员福利', content: '您的会员积分已到账，可兑换精美礼品', time: '1天前', read: true }
+        ];
+
+        // 显示消息通知
+        function showNotifications() {
+            notificationMenu.innerHTML = '';
+
+            if (notifications.length === 0) {
+                notificationMenu.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">暂无消息</div>';
+            } else {
+                let notificationsHTML = '<div style="padding: 15px; border-bottom: 1px solid #f0f0f0; font-weight: 500;">消息通知</div>';
+                
+                notifications.forEach(notification => {
+                    notificationsHTML += `
+                        <div class="notification-item ${!notification.read ? 'unread' : ''}" style="padding: 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: all 0.3s ease;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 500; margin-bottom: 5px;">${notification.title}</div>
+                                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">${notification.content}</div>
+                                    <div style="font-size: 11px; color: #999;">${notification.time}</div>
+                                </div>
+                                ${!notification.read ? '<div style="width: 8px; height: 8px; border-radius: 50%; background: #ff6700; margin-left: 10px;"></div>' : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                notificationsHTML += '<div style="padding: 10px; text-align: center;"><a href="#" class="mark-all-read" style="color: #ff6700; font-size: 12px;">标记全部已读</a></div>';
+                notificationMenu.innerHTML = notificationsHTML;
+
+                // 添加点击事件
+                document.querySelectorAll('.notification-item').forEach((item, index) => {
+                    item.addEventListener('click', function() {
+                        notifications[index].read = true;
+                        showNotifications();
+                        // 可以添加点击后的具体操作
+                    });
+                });
+
+                // 标记全部已读
+                document.querySelector('.mark-all-read').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    notifications.forEach(notification => {
+                        notification.read = true;
+                    });
+                    showNotifications();
+                });
+            }
+
+            notificationMenu.style.display = 'block';
+        }
+
+        // 消息通知hover事件
+        notificationLink.addEventListener('mouseenter', function() {
+            showNotifications();
+        });
+
+        notificationLink.addEventListener('mouseleave', function(e) {
+            // 延迟隐藏，以便用户可以移动到菜单上
+            setTimeout(() => {
+                if (!notificationMenu.contains(e.relatedTarget)) {
+                    notificationMenu.style.display = 'none';
+                }
+            }, 200);
+        });
+
+        notificationMenu.addEventListener('mouseenter', function() {
+            notificationMenu.style.display = 'block';
+        });
+
+        notificationMenu.addEventListener('mouseleave', function() {
+            notificationMenu.style.display = 'none';
+        });
+    });
+</script>
 
 </html>
