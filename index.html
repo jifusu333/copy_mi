@@ -4092,15 +4092,36 @@
 <script src="js/tab.js"></script>
 <script>
     // 登录注册功能
-    document.addEventListener('DOMContentLoaded', function() {
-        const authModal = document.getElementById('authModal');
-        const authClose = document.getElementById('authClose');
-        const authTabs = document.querySelectorAll('.auth-tab');
-        const authForms = document.querySelectorAll('.auth-form');
-        const loginForm = document.getElementById('loginForm');
-        const registerForm = document.getElementById('registerForm');
+        document.addEventListener('DOMContentLoaded', function() {
+            const authModal = document.getElementById('authModal');
+            const authClose = document.getElementById('authClose');
+            const authTabs = document.querySelectorAll('.auth-tab');
+            const authForms = document.querySelectorAll('.auth-form');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const topbarInfo = document.querySelector('.topbar-info');
 
-        // 打开登录模态框
+            // 检查登录状态
+            function checkLoginStatus() {
+                const user = JSON.parse(localStorage.getItem('user'));
+                if (user && user.isLoggedIn) {
+                    topbarInfo.innerHTML = `
+                        <span style="color: #999; margin-right: 10px;">欢迎，${user.username}</span>
+                        <a href="#" id="logoutBtn">退出</a>
+                    `;
+                    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                        e.preventDefault();
+                        localStorage.removeItem('user');
+                        location.reload();
+                    });
+                    return true;
+                }
+                return false;
+            }
+
+            checkLoginStatus();
+
+            // 打开登录模态框
         function openAuthModal(tab = 'login') {
             authModal.classList.add('active');
             document.body.style.overflow = 'hidden';
@@ -4191,8 +4212,10 @@
 
             if (isValid) {
                 // 模拟登录
+                localStorage.setItem('user', JSON.stringify({ username: username, isLoggedIn: true }));
                 alert('登录成功！');
                 closeAuthModal();
+                location.reload();
             }
         });
 
@@ -4231,8 +4254,10 @@
 
             if (isValid) {
                 // 模拟注册
+                localStorage.setItem('user', JSON.stringify({ username: username, isLoggedIn: true }));
                 alert('注册成功！');
                 closeAuthModal();
+                location.reload();
             }
         });
 
@@ -4245,14 +4270,14 @@
 
         // 模拟商品数据
         const products = [
-            { id: 1, name: '小米11', category: '手机' },
-            { id: 2, name: 'Redmi Note 9 Pro', category: '手机' },
-            { id: 3, name: '小米电视65英寸', category: '电视' },
-            { id: 4, name: '小米笔记本Pro', category: '笔记本' },
-            { id: 5, name: '小米空气净化器', category: '家电' },
-            { id: 6, name: '小米手环6', category: '智能穿戴' },
-            { id: 7, name: '小米耳机Air2 Pro', category: '配件' },
-            { id: 8, name: '小米路由器AX3600', category: '网络设备' }
+            { id: 1, name: '小米11', category: '手机', image: 'images/01-1.webp', price: 3999 },
+            { id: 2, name: 'Redmi Note 9 Pro', category: '手机', image: 'images/01-1.webp', price: 1299 },
+            { id: 3, name: '小米电视65英寸', category: '电视', image: 'images/03-1.webp', price: 3999 },
+            { id: 4, name: '小米笔记本Pro', category: '笔记本', image: 'images/02-1.webp', price: 5999 },
+            { id: 5, name: '小米空气净化器', category: '家电', image: 'images/04-1.webp', price: 899 },
+            { id: 6, name: '小米手环6', category: '智能穿戴', image: 'images/05-1.webp', price: 299 },
+            { id: 7, name: '小米耳机Air2 Pro', category: '配件', image: 'images/06-1.jpg', price: 699 },
+            { id: 8, name: '小米路由器AX3600', category: '网络设备', image: 'images/06-1.jpg', price: 499 }
         ];
 
         // 显示搜索结果
@@ -4270,12 +4295,20 @@
             );
 
             if (filteredProducts.length === 0) {
-                searchResults.innerHTML = '<div class="no-results">暂无商品</div>';
+                searchResults.innerHTML = '<div class="no-results" style="padding: 20px; text-align: center; color: #999;">暂无商品</div>';
             } else {
                 filteredProducts.forEach(product => {
                     const resultItem = document.createElement('div');
                     resultItem.className = 'result-item';
-                    resultItem.innerHTML = `<a href="#">${product.name} - ${product.category}</a>`;
+                    resultItem.innerHTML = `
+                        <a href="#" style="display: flex; align-items: center; padding: 10px; text-decoration: none; color: #333;">
+                            <img src="${product.image}" alt="${product.name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; margin-right: 12px;">
+                            <div>
+                                <div style="font-weight: 500;">${product.name}</div>
+                                <div style="font-size: 12px; color: #666;">${product.category} - ¥${product.price}</div>
+                            </div>
+                        </a>
+                    `;
                     searchResults.appendChild(resultItem);
                 });
             }
@@ -4291,9 +4324,10 @@
 
         // 点击搜索结果
         searchResults.addEventListener('click', function(e) {
-            if (e.target.tagName === 'A') {
+            const resultItem = e.target.closest('.result-item');
+            if (resultItem) {
                 e.preventDefault();
-                const productName = e.target.textContent.split(' - ')[0];
+                const productName = resultItem.querySelector('div').textContent.split(' - ')[0];
                 searchText.value = productName;
                 searchResults.style.display = 'none';
                 // 模拟搜索提交
